@@ -15,4 +15,12 @@ export const localTransactionRepository: TransactionRepository = {
           b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt),
       );
   },
+  async netTotalBefore(month: YearMonth) {
+    // '2026-12' より前 = 日付の文字列が '2026-12-01' より小さいもの
+    const firstDay = `${month}-01`;
+    const rows = await base.list();
+    return rows
+      .filter((t) => t.date < firstDay)
+      .reduce((sum, t) => sum + (t.type === "income" ? t.amount : -t.amount), 0);
+  },
 };

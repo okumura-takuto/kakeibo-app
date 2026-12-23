@@ -1,23 +1,20 @@
 "use client";
-import { useState } from "react";
 import type { Category, Transaction } from "@/domain/types";
 import { formatDay } from "@/lib/date";
 import { yen } from "@/lib/format";
 
-/** 明細の一覧（日付ごとにまとめて表示）。行をタップすると削除ボタンが出る */
+/** 明細の一覧（日付ごとにまとめて表示）。行をタップすると修正画面を開く */
 export function TransactionList({
   transactions,
   categories,
-  onDelete,
+  onSelect,
   emptyMessage = "まだ記録がありません",
 }: {
   transactions: Transaction[];
   categories: Category[];
-  onDelete: (id: string) => void;
+  onSelect: (t: Transaction) => void;
   emptyMessage?: string;
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
   if (transactions.length === 0) {
     return (
       <p className="py-16 text-center text-sm text-zinc-500">
@@ -52,12 +49,11 @@ export function TransactionList({
             <ul className="divide-y divide-zinc-800 overflow-hidden rounded-2xl bg-zinc-900">
               {items.map((t) => {
                 const cat = categoryById.get(t.categoryId);
-                const selected = selectedId === t.id;
                 return (
                   <li key={t.id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(selected ? null : t.id)}
+                      onClick={() => onSelect(t)}
                       className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-zinc-800"
                     >
                       <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: cat?.color ?? "#71717a" }} />
@@ -69,24 +65,8 @@ export function TransactionList({
                         {t.type === "income" ? "+" : "−"}
                         {yen(t.amount)}
                       </span>
+                      <span className="text-zinc-600">›</span>
                     </button>
-                    {selected && (
-                      <div className="flex justify-end gap-2 bg-zinc-950/60 px-4 py-2">
-                        <button type="button" onClick={() => setSelectedId(null)} className="rounded-full px-4 py-2 text-sm text-zinc-400">
-                          キャンセル
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onDelete(t.id);
-                            setSelectedId(null);
-                          }}
-                          className="rounded-full bg-rose-500/20 px-4 py-2 text-sm font-semibold text-rose-400"
-                        >
-                          削除する
-                        </button>
-                      </div>
-                    )}
                   </li>
                 );
               })}

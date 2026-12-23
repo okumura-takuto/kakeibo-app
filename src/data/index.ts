@@ -4,10 +4,12 @@
 // ============================================================
 import type { Repositories } from "./repositories";
 import { localCategoryRepository } from "./local/categoryRepository";
+import { localSettingsRepository } from "./local/settingsRepository";
 import { localTransactionRepository } from "./local/transactionRepository";
 export { subscribe } from "./local/storage";
 
 export const repos: Repositories = {
   categories: localCategoryRepository,
   transactions: localTransactionRepository,
+  settings: localSettingsRepository,
 };

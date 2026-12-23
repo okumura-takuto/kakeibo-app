@@ -1,27 +1,38 @@
 "use client";
 import { useState } from "react";
+import { AmountField } from "@/components/ui/AmountField";
 import type { Category, DateStr, NewEntity, Transaction, TxType } from "@/domain/types";
 import { addDays, formatDayLong, today } from "@/lib/date";
-import { parseAmount } from "@/lib/format";
 
-/** 収入・支出の入力フォーム（ボトムシートの中身） */
+/**
+ * 収入・支出の入力フォーム（ボトムシートの中身）。
+ * initial を渡すと「修正」モードになり、中身入りで開いて削除ボタンも出る。
+ */
 export function TransactionForm({
   categories,
+  initial,
   defaultDate,
   onSubmit,
+  onDelete,
 }: {
   categories: Category[];
+  initial?: Transaction;
   defaultDate?: DateStr;
   onSubmit: (input: NewEntity<Transaction>) => void;
+  onDelete?: () => void;
 }) {
-  const [date, setDate] = useState(defaultDate ?? today());
-  const [type, setType] = useState<TxType>("expense");
-  const [amountText, setAmountText] = useState("");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [memo, setMemo] = useState("");
+  const [date, setDate] = useState(initial?.date ?? defaultDate ?? today());
+  const [type, setType] = useState<TxType>(initial?.type ?? "expense");
+  const [amount, setAmount] = useState(initial?.amount ?? 0);
+  const [categoryId, setCategoryId] = useState<string | null>(initial?.categoryId ?? null);
+  const [memo, setMemo] = useState(initial?.memo ?? "");
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const amount = parseAmount(amountText);
-  const visibleCategories = categories.filter((c) => c.type === type);
+  const isEdit = initial !== undefined;
+  // 選択肢：非表示のカテゴリは出さない（ただし修正中の記録が使っているものは残す）
+  const visibleCategories = categories.filter(
+    (c) => c.type === type && (!c.isArchived || c.id === initial?.categoryId),
+  );
   // 未選択なら、その種類の先頭カテゴリを使う
   const selectedCategoryId =
     visibleCategories.find((c) => c.id === categoryId)?.id ?? visibleCategories[0]?.id ?? null;
@@ -91,21 +102,7 @@ export function TransactionForm({
         ))}
       </div>
 
-      {/* 金額 */}
-      <label className="block">
-        <span className="text-xs text-zinc-500">金額</span>
-        <div className="flex items-baseline gap-1 border-b border-zinc-700 py-1">
-          <span className="text-2xl text-zinc-500">¥</span>
-          <input
-            autoFocus
-            inputMode="numeric"
-            placeholder="0"
-            value={amount ? amount.toLocaleString("ja-JP") : ""}
-            onChange={(e) => setAmountText(e.target.value)}
-            className="w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:text-zinc-700"
-          />
-        </div>
-      </label>
+      <AmountField value={amount} onChange={setAmount} autoFocus={!isEdit} />
 
       {/* カテゴリ */}
       <div>
@@ -143,8 +140,19 @@ export function TransactionForm({
         disabled={!canSubmit}
         className="w-full rounded-2xl bg-emerald-500 py-4 text-base font-bold text-zinc-950 disabled:bg-zinc-800 disabled:text-zinc-600"
       >
-        登録する
+        {isEdit ? "保存する" : "登録する"}
       </button>
+
+      {/* 削除（修正モードのときだけ）。誤タップ防止に2回押し */}
+      {onDelete && (
+        <button
+          type="button"
+          onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
+          className={`w-full rounded-2xl py-3 text-sm font-semibold ${confirmDelete ? "bg-rose-500 text-white" : "text-rose-400"}`}
+        >
+          {confirmDelete ? "本当に削除する（もう一度タップ）" : "この記録を削除"}
+        </button>
+      )}
     </form>
   );
 }

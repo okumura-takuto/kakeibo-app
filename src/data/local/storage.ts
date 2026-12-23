@@ -41,3 +41,20 @@ export function subscribe(fn: Listener): () => void {
     listeners.delete(fn);
   };
 }
+
+/** 1つのまとまり（設定など）を読み込む。なければ fallback を返す */
+export function readObject<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(PREFIX + key);
+    return raw ? { ...fallback, ...(JSON.parse(raw) as T) } : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** 1つのまとまり（設定など）を保存して、変更を通知する */
+export function writeObject<T>(key: string, value: T): void {
+  window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  listeners.forEach((fn) => fn());
+}

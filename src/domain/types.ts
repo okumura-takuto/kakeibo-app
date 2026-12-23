@@ -39,3 +39,9 @@ export interface Transaction extends BaseEntity {
   categoryId: ID;
   memo: string | null;
 }
+
+// アプリ全体の設定（1人につき1つ。DBでは settings テーブルの1行）
+export interface AppSettings {
+  /** 記録を始める前に持っていたお金（最初の月の繰越になる）。未設定なら null */
+  openingBalance: number | null;
+}

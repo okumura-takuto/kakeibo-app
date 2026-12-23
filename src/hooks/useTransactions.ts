@@ -15,7 +15,11 @@ export function useTransactions(month: YearMonth) {
     (input: NewEntity<Transaction>) => repos.transactions.create(input),
     [],
   );
+  const update = useCallback(
+    (id: string, patch: Partial<NewEntity<Transaction>>) => repos.transactions.update(id, patch),
+    [],
+  );
   const remove = useCallback((id: string) => repos.transactions.remove(id), []);
 
-  return { transactions, loading, add, remove };
+  return { transactions, loading, add, update, remove };
 }
